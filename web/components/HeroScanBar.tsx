@@ -107,10 +107,13 @@ export default function HeroScanBar() {
 
   const handleDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !businessName.trim()) return;
+    if (!email.trim() || !businessName.trim() || submitting) return;
+
     setSubmitting(true);
+    setErrorMsg("");
+
     try {
-      await fetch(`${siteConfig.apiBaseUrl}/api/leads`, {
+      const res = await fetch(`${siteConfig.apiBaseUrl}/api/leads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -122,12 +125,28 @@ export default function HeroScanBar() {
           goal,
         }),
       });
-    } catch {
-      // Non-fatal — still show the confirmation; worst case the lead isn't
-      // saved server-side and we'd only notice via lower campaign volume.
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(
+          data?.error || "We couldn't save your request. Please try again."
+        );
+      }
+
+      // Count a Lead only after the backend confirms successful receipt.
+      const pixelWindow = window as Window & {
+        fbq?: (...args: string[]) => void;
+      };
+      pixelWindow.fbq?.("track", "Lead");
+      setStep("submitted");
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "We couldn't reach the server. Please try again."
+      );
     } finally {
       setSubmitting(false);
-      setStep("submitted");
     }
   };
 
@@ -405,6 +424,16 @@ export default function HeroScanBar() {
             />
           </div>
 
+          {errorMsg && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+            >
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <span>{errorMsg} Your details are still here — you can retry.</span>
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={submitting}
@@ -419,9 +448,8 @@ export default function HeroScanBar() {
       {step === "submitted" && (
         <div className="mx-auto mt-6 flex max-w-lg items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3.5 text-sm text-emerald-300">
           <Check size={16} className="shrink-0" />
-          Thanks, {businessName}! We&apos;ve saved your scan and you&apos;re
-          enrolled in our follow-up sequence — check {email} over the next
-          few days.
+          Thanks, {businessName}! Your request has been received.
+          We&apos;ll follow up at {email}.
         </div>
       )}
     </div>
