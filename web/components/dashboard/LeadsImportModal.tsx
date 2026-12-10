@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Upload, FileText, Sheet3, Facebook, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { X, Upload, FileText, Sheet, Facebook, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 
 interface ImportResult {
   success: boolean;
@@ -147,7 +147,7 @@ export default function LeadsImportModal({ isOpen, onClose, onImportSuccess }: L
         <div className="mb-6 flex gap-2 border-b border-slate-200">
           {[
             { id: 'csv', label: 'Upload File', icon: Upload },
-            { id: 'sheets', label: 'Google Sheets', icon: Sheet3 },
+            { id: 'sheets', label: 'Google Sheets', icon: Sheet },
             { id: 'facebook', label: 'Facebook Ads', icon: Facebook },
           ].map(({ id, label, icon: Icon }) => (
             <button
@@ -201,7 +201,7 @@ export default function LeadsImportModal({ isOpen, onClose, onImportSuccess }: L
                 disabled={loading}
                 className="w-full rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 disabled:opacity-50 flex items-center justify-center gap-2"
               >
-                {loading ? <Loader2 size={18} className="animate-spin" /> : <Sheet3 size={18} />}
+                {loading ? <Loader2 size={18} className="animate-spin" /> : <Sheet size={18} />}
                 {loading ? 'Connecting...' : 'Connect Google Sheets'}
               </button>
               <p className="text-xs text-slate-500">

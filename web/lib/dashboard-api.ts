@@ -149,7 +149,7 @@ export type ContentDraft = {
 
 async function adminFetchWithBody<T>(
   path: string,
-  method: "POST" | "PATCH",
+  method: "POST" | "PATCH" | "PUT",
   body?: unknown
 ): Promise<T> {
   const token = getToken();
@@ -311,3 +311,40 @@ export async function importLeadsFromFacebook(formId: string): Promise<ImportRes
     { formId }
   );
 }
+
+export type AdminSettingsResponse = {
+  adminNotifyEmail: string;
+  emailConfigured: boolean;
+  aiProviders: {
+    primary: "groq" | "gemini";
+    fallback: "groq" | "gemini";
+  };
+  integrations: {
+    groqConfigured: boolean;
+    geminiConfigured: boolean;
+    bufferConfigured: boolean;
+    emailConfigured: boolean;
+  };
+};
+
+export const getAdminSettings = () =>
+  adminFetch<AdminSettingsResponse>("/api/admin/settings");
+
+export const saveAdminSettings = (body: {
+  adminNotifyEmail?: string;
+  aiProviders?: {
+    primary: "groq" | "gemini";
+    fallback: "groq" | "gemini";
+  };
+}) =>
+  adminFetchWithBody<AdminSettingsResponse>(
+    "/api/admin/settings",
+    "PUT",
+    body
+  );
+
+export const sendTestAdminEmail = () =>
+  adminFetchWithBody<{ success: boolean; message: string }>(
+    "/api/admin/settings/test-email",
+    "POST"
+  );
